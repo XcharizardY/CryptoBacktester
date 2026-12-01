@@ -8,10 +8,11 @@ The gap detection mechanism dynamically extrapolates the exchange's timestamp gr
 
 ## Setup
 
+Requires Python 3.9+.
+
 Install the required dependencies:
 ```bash
-pip install ccxt pandas matplotlib numpy
-
+pip install -r requirements.txt
 ```
 
 ## Usage
@@ -19,9 +20,8 @@ pip install ccxt pandas matplotlib numpy
 Run the script via the command line:
 
 ```bash
-python backtest_engine.py --symbol BTC/USDT --timeframe 1h \
+python "Historical Backtesting Engine.py" --symbol BTC/USDT --timeframe 1h \
     --start 2023-01-01 --end 2024-01-01 --fast 20 --slow 50 --cash 10000
-
 ```
 
 ### Command-Line Arguments
@@ -29,7 +29,7 @@ python backtest_engine.py --symbol BTC/USDT --timeframe 1h \
 * **`--symbol`**: Trading pair, e.g. BTC/USDT (default: BTC/USDT).
 * **`--timeframe`**: Candle size, e.g. 1m, 15m, 1h, 4h, 1d (default: 1h).
 * **`--start`**: Start date, YYYY-MM-DD (Required).
-* **`--end`**: End date, YYYY-MM-DD (Required).
+* **`--end`**: End date (exclusive), YYYY-MM-DD (Required).
 * **`--fast`**: Fast moving-average window (default: 20).
 * **`--slow`**: Slow moving-average window (default: 50).
 * **`--cash`**: Starting cash (default: 10000.0).
@@ -43,7 +43,3 @@ python backtest_engine.py --symbol BTC/USDT --timeframe 1h \
 * **`--strict-warmup`**: Fail if the warmup period contains data gaps.
 * **`--plot`**: Save an equity curve chart next to the database.
 * **`--output`**: Also save results (json) or the trade ledger (csv).
-
-```
-
-```
