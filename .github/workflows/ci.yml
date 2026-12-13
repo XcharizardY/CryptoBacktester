@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }} / Python ${{ matrix.python-version }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install pinned dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+          python -m pip install -e . --no-deps
+      - name: Lint
+        run: python -m ruff check .
+      - name: Type check
+        run: python -m mypy crypto_backtester
+      - name: Test
+        run: python -m pytest
+      - name: Verify generated data is ignored
+        run: >-
+          git check-ignore --no-index
+          data/market_data.db
+          BTC_equity.png
+          BTC_equity.html
+          BTC_results.json
+          BTC_trades.csv
+          optimization_ma_trials.csv
+
+  compat:
+    name: backtesting.py 0.6.6 parity (non-blocking)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install compatibility environment
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-compat.txt
+          python -m pip install -e . --no-deps
+      - name: Run parity checks
+        run: python -m pytest tests/compat -q
+
+  build:
+    name: Wheel and entry points
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Build wheel
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build --wheel
+      - name: Install wheel
+        run: python -m pip install dist/*.whl
+      - name: Verify installed wheel outside checkout
+        working-directory: ${{ runner.temp }}
+        run: |
+          python -c "import crypto_backtester; print(crypto_backtester.__version__)"
+          python -m crypto_backtester --help
+          crypto-backtester --help
+          cp "$GITHUB_WORKSPACE/Historical Backtesting Engine.py" .
+          python "Historical Backtesting Engine.py" --help
+      - name: Benchmark smoke test
+        run: python benchmarks/benchmark_500k.py --bars 50000 --engines ours

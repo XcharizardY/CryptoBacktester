@@ -216,3 +216,17 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Backtester data, database, and outputs
+data/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*_equity.png
+*_equity.html
+*_results.json
+*_trades.csv
+*_trials.csv

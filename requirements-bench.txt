@@ -1,0 +1,5 @@
+# Optional speed-comparison environment. Some engines may not have wheels for
+# every Python version, so benchmarks degrade gracefully when imports fail.
+-r requirements-compat.txt
+backtrader==1.9.78.123
+vectorbt==1.2.2

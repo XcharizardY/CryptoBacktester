@@ -1,0 +1,3 @@
+# Optional parity-check environment against backtesting.py 0.6.6.
+-r requirements-dev.txt
+backtesting==0.6.6

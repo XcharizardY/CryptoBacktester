@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crypto-backtester"
+version = "1.3.0"
+description = "Historical crypto OHLCV downloader, strategy framework, and backtesting engine"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "XcharizardY" }]
+keywords = ["crypto", "backtesting", "ccxt", "ohlcv", "trading", "optimization"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+dependencies = [
+    "ccxt>=4.5,<5",
+    "matplotlib>=3.8,<4",
+    "numpy>=1.26,<3",
+    "pandas>=2.2,<4",
+]
+
+[project.optional-dependencies]
+plot = ["plotly>=7,<8"]
+compat = ["backtesting==0.6.6"]
+bench = [
+    "backtesting==0.6.6",
+    "backtrader==1.9.78.123",
+    "plotly>=7,<8",
+    "vectorbt==1.2.2",
+]
+dev = [
+    "mypy==2.4.1",
+    "pandas-stubs==3.0.5.260914",
+    "plotly==7.2.0",
+    "pytest==8.4.2",
+    "ruff==0.17.6",
+]
+
+[project.scripts]
+crypto-backtester = "crypto_backtester.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["crypto_backtester*"]
+
+[tool.setuptools.package-data]
+crypto_backtester = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["crypto_backtester"]
+
+[[tool.mypy.overrides]]
+module = ["ccxt", "ccxt.*", "plotly", "plotly.*"]
+ignore_missing_imports = true
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["crypto_backtester"]
